@@ -62,17 +62,18 @@ Every project in this profile maps to at least one stage of this chain.
 
 Results are self-reported. Exact figures covered by NDA are not published here.
 
-## Flagship project: Legal_AI_Assistant
+## Flagship project: Legal\_AI\_Assistant
 
-A bilingual (Spanish and English) legal assistant for Mexico and the US. It answers only from the law it has loaded, cites every claim, and refuses when the sources don't support an answer. Built with Claude Code as a programming assistant.
+A legal research assistant for law firms in Mexico and the United States, built so it cannot assert law it did not retrieve. Every legal claim carries a citation that code checks against the retrieved text. When the sources don't support an answer, the system refuses, and the refusal is written by the system, not by the model. Built with Claude Code as a programming assistant.
 
-- **Corpus:** 8 legal codes and 18,901 citable units across Mexican federal law, Nuevo León, Monterrey municipal rules and the California Labor Code.
-- **Citations checked by code, not by the model:** every cited ID must be among the retrieved passages, quoted text must be literal, and every legal claim needs a citation. Otherwise the system regenerates once and then refuses.
-- **One PostgreSQL for rows, vectors and full text (ADR-001):** a security decision. One row-level security rule protects everything, so there is no second boundary between law firms. A jurisdiction filter runs inside the same query.
-- **Local first:** Gemma and Qwen through Ollama, so nothing leaves the machine. Claude is optional and needs the firm administrator's authorization.
-- **Measured on an internal 25-case set:** recall@8 of 1.00, zero cross-jurisdiction leakage and 5 of 5 correct refusals. The backend has 2,082 tests against a real PostgreSQL.
-- **Status and limits:** a working prototype with no user pilot yet. The evaluation set was written by an AI and has not been reviewed by a lawyer, answer faithfulness is not yet measured, and it is not legal advice.
-
+* **Corpus:** 207 statutory documents with their legal structure: Mexican federal law across eight branches, 16 Mexican states, 4 municipalities (Monterrey, Mérida, Tijuana, León), US federal law and 7 US states. Case law is not loaded.
+* **The contract, enforced by code:** a validator rejects any cited ID the model wasn't shown, quoted statute text must be verbatim, and a threshold refuses before any model call when evidence is weak. A jurisdiction never leaks into another, and one firm never sees another firm's data (PostgreSQL row-level security, tested with two firms holding overlapping content).
+* **The product:** three workspaces (answers with follow-ups, structured research files, and sparring against opposing counsel), a brief verifier that checks every citation for existence, vigor and verbatim match, a reform watcher that loads amended laws as new versions, matters as case files, firm documents with OCR, and a verification receipt that also states what code does not verify.
+* **Lawyers grade answers inside the product:** three closed questions per answer, so agreement between reviewers can be measured.
+* **Stack:** Next.js 16 and TypeScript, FastAPI on Python 3.12, PostgreSQL 16 with pgvector and full-text search in one security perimeter, local models through Ollama (Gemma by default), Claude as an opt-in remote profile. Spanish and English.
+* **Engineering record:** 94 architecture decisions with options and measurements, a three-edition academic review (31 pages in the latest), and CI that runs lint, strict types, the full backend suite on a real PostgreSQL, a production build and browser checks (accessibility, keyboard, CSP, both languages), plus a daily check of official sources.
+* **Measured on an internal main suite (Gemma, 2026-11-30):** citation precision 54 of 54, jurisdiction leakage 0 of 25, correct refusals 4 of 4, recall 20 of 21, median 31 seconds per answer. Seven suites in total, reported with exact intervals.
+* **Status and limits:** a demo-stage project with no user pilot. The evaluation cases were drafted with AI and no lawyer has reviewed them, so intervals are wide and no grade from a lawyer exists yet. Citation precision is 100 % by construction: it proves provenance, not that the cited article governs the case. The remote Claude profile is not measured. Not legal advice.
 [Repository](https://github.com/OctavioPB/Legal_AI_Assistant)
 
 ## Focus areas
@@ -119,7 +120,7 @@ Portfolio projects and prototypes, grouped by focus area. Each links to its repo
 
 | Project | Purpose | Stack |
 |---|---|---|
-| [Legal_AI_Assistant](https://github.com/OctavioPB/Legal_AI_Assistant) | Bilingual MX/US legal assistant. It cites its sources and refuses to answer when the loaded law doesn't support one | RAG, Python |
+| [Legal_AI_Assistant](https://github.com/OctavioPB/Legal_AI_Assistant) | 	Legal research assistant for Mexico and the US: code-checked citations, system-written refusals, multi-firm isolation | RAG, Python, Ollama |
 | [Regulatory_Change_Analyzer](https://github.com/OctavioPB/Regulatory_Change_Analyzer) | Tracks CNBV and SEC publications and maps changes to internal processes | Python, LLMs |
 | [Ethical_Sales_Oracle](https://github.com/OctavioPB/Ethical_Sales_Oracle) | Real-time compliance checks on financial sales calls | Rules, Claude |
 | [Shadow_Data_and_PII_Ghost_Hunter](https://github.com/OctavioPB/Shadow_Data_and_PII_Ghost_Hunter) | Data governance: finds forgotten copies of PII in data lakes (GDPR) | Kafka, Python |
